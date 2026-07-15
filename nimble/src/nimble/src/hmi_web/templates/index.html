@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nimble project: HMI</title>
+    <link rel="stylesheet" href="../static/style.css">
+</head>
+<body>
+    <div class="main-container">
+    <div class="container">
+        <div class="therapy-requirement-container">
+            <h1>Therapy requirements</h1>
+            <div class="therapy-requirement-input-container">
+                <div class="therapy-requirement-input-group">
+                    <label>Cadence (steps/min):</label>
+                    <input class='therapy-requirement-input' type="number" min="5" max="50" id="Speed" placeholder="Enter a number" value="20">
+                
+                    <label>Stride Length (cm):</label>
+                    <input class='therapy-requirement-input' type="number" min="40" max="80" id="Step_length" placeholder="Enter a number" value="65">
+                
+                    <label>Foot Clearance (cm):</label>
+                    <input class='therapy-requirement-input' type="number" min="5" max="40" id="Step_height" placeholder="Enter a number" value="10">
+                
+                    <label>Walking cycles: </label>
+                    <input class='therapy-requirement-input' type="number" id="Steps" placeholder="Enter a number" value="">
+                </div> 
+                <!-- Botón único para enviar todos los datos -->
+                    <button class="therapy-requirement-button" onclick="sendAllData()">Send Gait Data</button>
+                </div>
+            </div>
+        </div>
+    
+    <div class="container">
+        <div class="actuation-mode-container">
+            <h1>Mode of actuation</h1>
+            <div class="actuation-mode-button-container">
+                <div class="actuation-mode-button-container1">
+                    <button onclick="toggleActive(this,1)">Start</button>
+                    <button onclick="toggleActive(this,2)">Walk</button>
+                    <button onclick="toggleActive(this,3)">Stop</button>
+                </div>
+                <div class="actuation-mode-button-container2">
+                    <button onclick="toggleActive(this,1)">Adjust cables</button>
+                    <button onclick="toggleActive(this,4)">Stand</button>
+                    <button onclick="toggleActive(this,5)">Sit</button>
+                </div>
+                <div class="actuation-mode-button-container3">
+                    <button onclick="toggleActive(this,7)">Manual</button>
+                    <!--button onclick="toggleActive(this,8)">Turn right</button>
+                    <button onclick="toggleActive(this,9)">Back</button-->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>Assistance %</h1>
+        <div class="assistance-container">
+            <div class="assistance-input-container">
+                Right Hip: <input type="assist" id="num1" value="80">
+                Left Hip: <input type="assist" id="num4" value="80">
+                Right Knee: <input type="assist" id="num2" value="80">
+                Left Knee: <input type="assist" id="num5" value="80">
+                Right Ankle: <input type="assist" id="num3" value="80">
+                Left Ankle: <input type="assist" id="num6" value="80">
+            </div>
+            <label for="enableInput">Set same assistance for All Joints</label>
+            <input type="checkbox" id="enableInput">
+            <div class="assistance-checkbox-container">
+                <input type="number" id="copyValue" class="additional-input" placeholder="Value for All">
+                <button onclick="sendNumbers()">Joint Assistance</button>
+            </div>
+            <div class="assistance-input-container2">
+
+                <label>
+                    Frame assistance:
+                    <input type="range"
+                        id="frame_assist"
+                        min="0"
+                        max="100"
+                        value="100"
+                        onchange="updateFrameAssist(this.value)">
+                    <span id="frameValue">100%</span>
+                </label>
+
+                <label>
+                    Pelvic assistance:
+                    <input type="range"
+                        id="pelvic_assist"
+                        min="0"
+                        max="100"
+                        value="100"
+                        onchange="updatePelvicAssist(this.value)">
+                    <span id="pelvicValue">100%</span>
+                </label>
+
+            </div>
+
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="exo-mode-container">
+            <h1>Exo-H3 settings</h1>
+            <h3>Exo-H3 mode of actuation</h3>
+            <div class="exo-mode-button-container">
+                <div class="exo-mode-button-container1">
+                    <button onclick="toggleActive2(this,1)">Transparent</button>
+                    <button onclick="toggleActive2(this,2)">Release</button>
+                    <button onclick="toggleActive2(this,3)">Active</button>
+                    <button onclick="toggleActive2(this,4)">Position Control</button>
+                </div>
+                <!-- Nuevo cuadro de texto para mostrar el executionMode -->
+                <div id="executionModeDisplay" style="margin-top: 10px; font-weight: bold; font-size: 16px; color: #005A8D;">
+                    Current Mode: -
+                </div>
+                <!-- <h3>Exo-H3 joint limits</h3>
+                <div class="exo-limits-container">
+                <div class="exo-limits-input-container">
+                    Max Hip: <input type="assist" id="n1" placeholder="Set limit">
+                    Min Hip: <input type="assist" id="n2" placeholder="Set limit">
+                    Max Knee: <input type="assist" id="n3" placeholder="Set limit">
+                    Min Knee: <input type="assist" id="n4" placeholder="Set limit">
+                    Max Ankle: <input type="assist" id="n5" placeholder="Set limit">
+                    Min Ankle: <input type="assist" id="n6" placeholder="Set limit">
+                </div> -->
+                <!-- <div class="exo-limits-button-container">
+                    <button onclick="sendJointLimits()">Send Joint Limits</button>
+                </div></div> -->
+            </div>
+        </div>
+    </div>
+    <script>
+        const modeMap = {
+            1: 'Transparent',
+            2: 'Release',
+            3: 'Active',
+            4: 'Position Control'
+        };
+
+        function updateExecutionMode() {
+            fetch('/data_execution_mode')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('executionModeDisplay').innerText =
+                        'Current Mode: ' + (modeMap[data.mode] || 'Unknown');
+                })
+                .catch(err => console.error(err));
+        }
+
+        // Actualiza cada 500ms
+        setInterval(updateExecutionMode, 500);
+    </script>
+    <!-- Patient Info Modal -->
+    <!-- <div class="patient-container">
+            <button id="openPatientBtn">User Measurments Config.</button>
+        </div>
+    <div id="patientModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closePatientModal()">&times;</span>
+            <h2>Patient Measurements</h2>
+            <label>Femur (m):</label>
+            <input type="number" id="femur" step="0.01"><br>
+            <label>Tibia (m):</label>
+            <input type="number" id="tibia" step="0.01"><br>
+            <label>Ankle Height (m):</label>
+            <input type="number" id="ankle_height" step="0.01"><br>
+            <label>Pelvis Width (m):</label>
+            <input type="number" id="pelvis_width" step="0.01"><br>
+            <label>Width_CDPR (m):</label>
+            <input type="number" id="width_cdpr" step="0.01"><br>            
+            <button id="sendPatientInfoBtn">Modificar/Aceptar</button>
+            
+        </div>
+    </div>    -->
+    <div class="container">
+        <div style="font-weight: bold; font-size: 1.25em;">
+            CURRENT STATE: <span id="stateDisplay">-</span>
+        </div>
+        <div style="font-weight: bold; font-size: 1em;">
+            Stride Length (Real / Planned): 
+            <span id="realstepLengthDisplay">0.00</span> / 
+            <span id="actualstepLengthDisplay">0.00</span> cm
+        </div>
+        <div style="font-weight: bold; font-size: 1em;">
+            Ft. Clearance (Real / Planned): 
+            <span id="realstepHeightDisplay">0.00</span> / 
+            <span id="actualstepHeightDisplay">0.00</span> cm
+        </div>
+    </div>
+    
+        <div id="plotContainer" style="position: fixed; bottom: 10px; right: 10px; z-index: 1000;">
+            <img id="plotImage" src="" width="500px">
+        </div>
+    </div>
+
+    <!-- Modal (oculto por defecto) -->
+
+    <div id="startModal" class="modal">
+        <div class="modal-content">
+            <h2>Patient Adjustment</h2>
+            <div class="measurements-input-container">
+                <label>Femur (cm):</label>
+                <input type="number" id="femur" step="1"><br>
+                <label>Tibia (cm):</label>
+                <input type="number" id="tibia" step="1"><br>
+                <label>Ankle Height (cm):</label>
+                <input type="number" id="ankle_height" step="1"><br>
+                <label>Pelvis Width (cm):</label>
+                <input type="number" id="pelvis_width" step="1"><br>
+                <label>Width_CDPR (cm):</label>
+                <input type="number" id="width_cdpr" step="1"><br>
+                <!-- Botón Modificar/Aceptar -->
+                <button id="sendPatientInfoBtn">Modify</button>
+            </div>  
+            <!-- Checkbox Enable adjustment
+            <div class="assistance-checkbox-container">
+                <label for="enableInput">Enable adjustment</label>
+                <input type="checkbox" id="enableInput">
+            </div> -->
+            <!-- Texto informativo -->
+            <p class="manual-adjust-text">
+                AJUSTE MANUALMENTE LA ALTURA DE LOS CARROS PARA QUE EL ACTUADOR DE CABLES ESTÉ ALINEADO.
+                A CONTINUACIÓN CONFIRME POSICIÓN.
+            </p>
+            <!-- Botón Home Confirmed -->
+            <button onclick="homeConfirmed()">Confirm Position</button>
+            <!-- Cerrar modal -->
+            <span class="close" onclick="closeModal()">&times;</span>
+        </div>
+    </div>
+
+
+    <!-- Modal (oculto por defecto) -->
+    <div id="startModal_2" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Adjust StandUp Cable Settings</h2>
+
+            <!-- 4 Ruedas con 3 posiciones cada una -->
+            <div class="control-container">
+                <div class="control-row">
+                    <button id="up" class="control-btn" onclick="controlAction('UP')">&#9650;</button>
+                </div>
+                <div class="control-row">
+                    <button id="left" class="control-btn" onclick="controlAction('LEFT')">&#9664;</button>
+                    <button id="right" class="control-btn" onclick="controlAction('RIGHT')">&#9654;</button>
+                </div>
+                <div class="control-row">
+                    <button id="down" class="control-btn" onclick="controlAction('DOWN')">&#9660;</button>
+                </div>
+                <div class="control-row">
+                    <button id="rotate-left" class="control-btn" onclick="controlAction('ROTATE_LEFT')">&#8634;</button>
+                    <button id="rotate-right" class="control-btn" onclick="controlAction('ROTATE_RIGHT')">&#8635;</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Modal (oculto por defecto) -->
+    <div id="startModal_3" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Manual frame control</h2>
+
+            <!-- 4 Ruedas con 3 posiciones cada una -->
+            <div class="control-container">
+                <div class="control-row">
+                    <button id="up" class="control-btn" onclick="manualControl('UP')">&#9650;</button>
+                </div>
+                <div class="control-row">
+                    <button id="rotate-left" class="control-btn" onclick="manualControl('ROTATE_LEFT')">&#8634;</button>
+                    <button id="stop" class="control-btn" onclick="manualControl('STOP')">&#9209;</button>
+                    <button id="rotate-right" class="control-btn" onclick="manualControl('ROTATE_RIGHT')">&#8635;</button>
+                </div>
+                <div class="control-row">
+                    <button id="down" class="control-btn" onclick="manualControl('DOWN')">&#9660;</button>
+                </div>
+                <button onclick="manualConfirmed()">Confirmed</button>
+            </div>
+        </div>
+    </div>
+    <div id="startModal_4" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Manual frame control</h2>
+            <p>Use the keyboard to control the frame:</p>
+            <ul>
+                <li>W / Up Arrow: Move Up</li>
+                <li>S / Down Arrow: Move Down</li>
+                <li>A / Left Arrow: Rotate Left</li>
+                <li>D / Right Arrow: Rotate Right</li>
+                <li>Space / Enter: Stop Movement</li>
+            </ul>   
+            
+        </div>
+    </div>    
+<style>
+    .modal {
+        display: none; 
+    }
+</style>
+   	<!--div>
+        <input type="number" id="Assistance" placeholder="Enter a number" value="100">
+        <button onclick="sendData('Assistance', '/data_min_assist_level')">Assistance: %:</button>
+    </div-->
+
+        <!-- Funciones de los botones -->
+<script>
+
+    // let cables = [1,1,1,1];
+    let offset_Vertical =0;
+    let offset_Horizontal =0;
+    let offset_Alpha =0;
+    let cables = [0, 0, 0, 0]; 
+    let controlTecladoActivo = false;
+
+    function activarControlTeclado() {
+        if (controlTecladoActivo) return;
+        controlTecladoActivo = true;
+
+        document.addEventListener('keydown', manejarTeclado);
+    } 
+
+    function manejarTeclado(event) {
+        if (event.repeat) return; // evita spam al mantener pulsada
+
+        switch (event.key) {
+
+            // Avanzar
+            case 'ArrowUp':
+            case 'w':
+            case 'W':
+                manualControl('UP');
+                break;
+
+            // Retroceder
+            case 'ArrowDown':
+            case 's':
+            case 'S':
+                manualControl('DOWN');
+                break;
+
+            // Girar izquierda
+            case 'ArrowLeft':
+            case 'a':
+            case 'A':
+                manualControl('ROTATE_LEFT');
+                break;
+
+            // Girar derecha
+            case 'ArrowRight':
+            case 'd':
+            case 'D':
+                manualControl('ROTATE_RIGHT');
+                break;
+
+            // STOP
+            case ' ':
+            case 'Enter':
+                manualControl('STOP');
+                break;
+
+            default:
+                return;
+        }
+
+        event.preventDefault();
+    }
+
+
+
+    // Envía la velocidad, longitud y altura de paso, todas de una vez
+    function sendAllData() {
+        var inputSpeed = document.getElementById("Speed").value;
+        // Validación de rango step height
+        if (inputSpeed < 10 || inputSpeed > 50 || isNaN(inputSpeed)) {
+            alert("La cadencia debe estar entre 10 y 50 pasos/min");
+            return;  // Esto evita enviar el valor incorrecto
+        }
+        fetch('/data_speed?value=' + encodeURIComponent(inputSpeed))
+            .then(response => response.json())
+            .catch(error => console.error("Error:", error));
+
+
+        var inputStepLength = parseFloat(document.getElementById("Step_length").value);
+        // Validación de rango step length
+        if (inputStepLength < 40 || inputStepLength > 80 || isNaN(inputStepLength)) {
+            alert("La longitud de ciclo debe estar entre 40 y 80 cm");
+            return; 
+        }
+        // Si el valor es válido → se envía
+        fetch('/data_step_length?value=' + encodeURIComponent(inputStepLength))
+            .then(response => response.json())
+            .catch(error => console.error("Error:", error));
+
+
+        var inputStepHeight = document.getElementById("Step_height").value;
+        // Validación de rango step height
+        if (inputStepHeight < 5 || inputStepHeight > 40 || isNaN(inputStepHeight)) {
+            alert("La altura de paso debe estar entre 5 y 40 cm");
+            return;  
+        }
+        // Si el valor es válido → se envía
+        fetch('/data_step_height?value='+ encodeURIComponent(inputStepHeight))
+            .then(response => response.json())
+            .catch(error => console.error("Error:", error));
+
+        var inputSteps = document.getElementById("Steps").value;
+        fetch('/data_ciclos?value='+ encodeURIComponent(inputSteps))
+            .then(response => response.json())
+            .catch(error => console.error("Error:", error));
+    }
+    function updateFrameAssist(value) {
+        document.getElementById("frameValue").textContent = value + "%";
+
+        fetch('/data_frame_assist_level?value=' + encodeURIComponent(value))
+            .then(response => response.json())
+            .catch(error => console.error("Error:", error));
+    }
+
+    function updatePelvicAssist(value) {
+        document.getElementById("pelvicValue").textContent = value + "%";
+
+        fetch('/data_pelvic_assist_level?value=' + encodeURIComponent(value))
+            .then(response => response.json())
+            .catch(error => console.error("Error:", error));
+    }
+
+    // Envío inicial al cargar la página
+    document.addEventListener("DOMContentLoaded", function () {
+        updateFrameAssist(100);
+        updatePelvicAssist(100);
+    });
+
+    // Cambia el modo de actuación del robot Nimble
+    function toggleActive(selectedButton, value) {
+        const buttons = document.querySelectorAll(".actuation-mode-button-container button");
+        buttons.forEach(button => button.classList.remove("active")); // Desactiva todos
+        selectedButton.classList.add("active"); // Activa solo el seleccionado
+        // Si el botón presionado es "Start", mostrar el modal
+        if (value === 1) {
+            resetWheels();
+            const modal = document.getElementById("startModal");
+            modal.style.display = "block";
+
+            // Pedir a Flask los valores actuales (por defecto o YAML)
+            fetch('/get_patient_data')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById("femur").value = data.femur;
+                    document.getElementById("tibia").value = data.tibia;
+                    document.getElementById("ankle_height").value = data.height_ankle;
+                    document.getElementById("pelvis_width").value = data.width_pelvis;
+                    document.getElementById("width_cdpr").value = data.width_cdpr;
+                    current_width_CDPR = data.width_cdpr;
+                })
+                .catch(err => console.error("Error loading patient data:", err));
+            document.getElementById("startModal").style.display = "flex";
+            fetch('/data_adjust_cables?value=True')
+            .then(response => response.json())
+            .catch(error => console.error("Error:", error));
+            fetch('/data_cables_confirmed?value=False')
+            .then(response => response.json())
+            .catch(error => console.error("Error:", error));
+        }
+        if (value === 6) {
+            document.getElementById("startModal_2").style.display = "flex";
+        }
+        if (value === 7) {
+            fetch('/data_modo_manual?value=true')
+                .then(response => response.json())
+                .catch(error => console.error("Error:", error));
+            fetch('/data_estado?value=' + encodeURIComponent(value))
+                .then(response => response.json())
+                .catch(error => console.error("Error:", error));
+                document.getElementById("startModal_4").style.display = "flex";
+                activarControlTeclado();
+            }
+        fetch('/data_estado?value=' + encodeURIComponent(value))
+                .then(response => response.json())
+                .catch(error => console.error("Error:", error));
+    }
+    // Función auxiliar para esperar X ms
+    function delay(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // Cambia el modo de actuación del EXO
+    async function toggleActive2(selectedButton, value) {
+        const buttons = document.querySelectorAll(".exo-mode-button-container button");
+        buttons.forEach(button => button.classList.remove("active"));
+        selectedButton.classList.add("active");
+
+        // Si el valor es 4 (pos control), manda la secuencia 2 → 3 → 4(release, active y pos control)
+        if (value === 4) {
+            const sequence = [2, 2, 3, 3, 4, 4];
+
+            for (const v of sequence) {
+                fetch('/data_modo_exo?value=' + encodeURIComponent(v))
+                    .catch(error => console.error("Error:", error));
+
+                await delay(500); // tiempo entre envíos (ajusta en ms)
+            }
+        } else {
+            // Para cualquier otro valor, se manda directamente
+            fetch('/data_modo_exo?value=' + encodeURIComponent(value))
+                .catch(error => console.error("Error:", error));
+        }
+    }
+
+    function closeModal() {
+        document.getElementById("startModal").style.display = "none";
+        document.getElementById("startModal_2").style.display = "none";
+        document.getElementById("startModal_3").style.display = "none";
+        document.getElementById("startModal_4").style.display = "none";
+    
+    }
+
+    function resetWheels() {
+    // Reiniciar array de valores
+    cables = [0, 0, 0, 0];
+    sendWheelData();
+    // Eliminar clase "active" de todos los botones
+    for (let i = 1; i <= 4; i++) {
+        document.querySelectorAll(`#wheel${i}_T, #wheel${i}_S`).forEach(btn => {
+            btn.classList.remove("active");
+        });
+    }
+    }
+        
+         // Cambiar la posición del botón seleccionado
+    function selectButton(wheelNumber, button) {
+        // Desactivar todos los botones de la rueda correspondiente
+        let index = wheelNumber - 1;
+        document.querySelectorAll(`#wheel${wheelNumber}_OFF, #wheel${wheelNumber}_T, #wheel${wheelNumber}_S`).forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        // Activar el botón seleccionado
+        document.getElementById(`wheel${wheelNumber}_${button}`).classList.add("active");
+
+        // Enviar los datos correspondientes
+        
+        if (button === 'OFF') {
+            cables[index] = 0; // Reiniciar a 0
+        } else if (button === 'T') {
+            cables[index] += 600; // Sumar 150
+        } else if (button === 'S') {
+            cables[index] -= 600; // Restar 150
+        }
+        
+            // Cambiar sendWheelData por asignación en el array Wheel
+        //cables = value;
+        sendWheelData();
+        //fetch('/data_cables?value='+ encodeURIComponent(cables))
+          //      .then(response => response.json())
+     //           .catch(error => console.error("Error:", error));
+    }
+
+    // Enviar datos de la rueda seleccionada
+    function sendWheelData() {
+       
+        fetch('/data_cables?numbers=[' + cables[0] + ', ' + cables[1] + ', ' + cables[2] + ', ' + cables[3] + ']') 
+                .then(response => response.json())
+                .catch(error => console.error("Error:", error));
+        }
+
+    function updateCheckboxData() {
+        const checkboxValue = document.getElementById("adjustCheckbox").checked;
+
+        fetch(`/data_corriente?value=${checkboxValue}`)
+            .then(response => response.json())
+            .catch(error => console.error("Error:", error));
+    }
+
+        
+
+function handleSliderChange(wheelNumber, value) {
+    // Actualizar el valor en la interfaz
+    document.getElementById(`wheel${wheelNumber}_value`).textContent = value;
+
+    // Guardar el valor en el array
+    cables[wheelNumber - 1] = value;
+
+    // Enviar los datos al servidor
+    fetch(`/data_cables?numbers=[${cables.join(', ')}]`)
+        .then(response => response.json())
+        .then(data => console.log("Response:", data))
+        .catch(error => console.error("Error:", error));
+}
+
+        // Función Home Confirmed que restablece todos los botones a "OFF"
+async function homeConfirmed() {
+    // Recorrer todas las ruedas y restablecer a "OFF"
+    /*
+    for (let i = 1; i <= 4; i++) {
+        document.querySelectorAll(`#wheel${i}_OFF, #wheel${i}_T, #wheel${i}_S`).forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        document.getElementById(`wheel${i}_OFF`).classList.add("active");
+        sendWheelData(i, 1);  
+    }
+    */
+
+    try {
+        await fetch('/data_cables_confirmed?value=true')
+            .then(response => response.json());
+
+        // Pausa de 2 segundos
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
+        await fetch('/data_adjust_cables?value=false')
+            .then(response => response.json());
+    } catch (error) {
+        console.error("Error:", error);
+    }
+
+    // Cerrar el modal
+    closeModal();
+}
+
+const checkbox = document.getElementById("enableInput");
+
+const jointInputs = [
+    "num1", "num2", "num3", "num4", "num5", "num6"
+].map(id => document.getElementById(id));
+
+const copyInput = document.getElementById("copyValue");
+
+// Estado inicial (por si la página carga con el checkbox desmarcado)
+copyInput.disabled = true;
+
+checkbox.addEventListener("change", function () {
+    const enabled = checkbox.checked;
+
+    // Articulaciones
+    jointInputs.forEach(input => {
+        input.disabled = enabled;
+    });
+
+    // Value for All
+    copyInput.disabled = !enabled;
+});
+
+        // Envía los porcentajes de asistencia de todas las articulaciones
+        function sendNumbers() {
+            // Obtener los valores de los cuadros de entrada
+            const copyValue = document.getElementById("copyValue").value;
+            const checkbox = document.getElementById("enableInput");
+            // Si se habilitó el checkbox
+            if (checkbox.checked) {
+                document.getElementById("num1").value = copyValue;
+                document.getElementById("num2").value = copyValue;
+                document.getElementById("num3").value = copyValue;
+                document.getElementById("num4").value = copyValue;
+                document.getElementById("num5").value = copyValue;
+                document.getElementById("num6").value = copyValue;
+            }
+            n1=document.getElementById('num1').value;
+            n2=document.getElementById('num2').value;
+            n3=document.getElementById('num3').value;
+            n4=document.getElementById('num4').value;
+            n5=document.getElementById('num5').value;
+            n6=document.getElementById('num6').value;
+            if (n1 > 80 || n2 > 80 || n3 > 80 || n4 > 80 || n5 > 80 || n6 > 80) {
+                alert("El nivel de asistencia no puede ser mayor al 80%");
+                return; 
+            }else{
+
+                fetch('/data_assistLevel?numbers=[' + n1 + ', ' + n2 + ', ' + n3 + ', ' + n4 + ', ' + n5 + ', ' + n6 + ']')
+                    .then(response => response.json())
+                    .catch(error => console.error("Error:", error));
+            }    
+        }
+
+        // Envía los límites articulares de todas las articulaciones
+        function sendJointLimits() {
+            // Obtener los valores de los cuadros de entrada
+            n1=document.getElementById('n1').value;
+            n2=document.getElementById('n2').value;
+            n3=document.getElementById('n3').value;
+            n4=document.getElementById('n4').value;
+            n5=document.getElementById('n5').value;
+            n6=document.getElementById('n6').value;
+            fetch('/data_jointLimits?numbers=[' + n1 + ', ' + n2 + ', ' + n3 + ', ' + n4 + ', ' + n5 + ', ' + n6 + ']')
+                .then(response => response.json())
+                .catch(error => console.error("Error:", error));
+        }
+
+        function controlAction(action) {
+            if (action === 'UP') {
+                offset_Vertical += 1;
+            } else if (action === 'DOWN') {
+                offset_Vertical -= 1;
+            } else if (action === 'LEFT') {
+                offset_Horizontal += 1;
+            } else if (action === 'RIGHT') {
+                offset_Horizontal -= 1;
+            } else if (action === 'ROTATE_LEFT') {
+                offset_Alpha -= 1;
+            } else if (action === 'ROTATE_RIGHT') {
+                offset_Alpha += 1;
+            }
+            fetch('/data_offset_vertical?value=' + offset_Vertical)
+                .then(response => response.json())
+                .catch(error => console.error("Error:", error));
+            fetch('/data_offset_horizontal?value=' + offset_Horizontal)
+                .then(response => response.json())
+                .catch(error => console.error("Error:", error));
+            fetch('/data_offset_alpha?value=' + offset_Alpha)
+                .then(response => response.json())
+                .catch(error => console.error("Error:", error));
+        }
+        function manualControl(action) {
+            if (action === 'UP') {
+                direccion = 1;
+            } else if (action === 'DOWN') {
+                direccion = 2;
+            } else if (action === 'STOP') {
+                direccion = 0;
+            } else if (action === 'ROTATE_LEFT') {
+                direccion = 3;
+            } else if (action === 'ROTATE_RIGHT') {
+                direccion = 4;
+            }
+            fetch('/data_direccion_manual?value=' + direccion)
+                .then(response => response.json())
+                .catch(error => console.error("Error:", error));
+        }
+        function manualConfirmed() {
+            direccion = 0;
+            fetch('/data_direccion_manual?value=' + direccion)
+                .then(response => response.json())
+                .catch(error => console.error("Error:", error));
+            fetch('/data_modo_manual?value=false')
+                .then(response => response.json())
+                .catch(error => console.error("Error:", error));
+        // Cerrar el modal
+        closeModal();
+    }
+</script>
+    
+    
+    
+    
+
+</div>
+
+    <!-- Script for the second container -->
+    <script type="module" src="/static/main.js"></script>
+    <script>
+    async function updateState() {
+        try {
+            const response = await fetch('/get_state_display');
+            const data = await response.json();
+            document.getElementById('stateDisplay').textContent = data.state;
+        } catch (error) {
+            console.error('Error al obtener estado:', error);
+        }
+    }
+
+    setInterval(updateState, 500);
+    // Actualiza cada 500 ms
+    </script>
+
+    <script>
+    async function updateActualSteps() {
+        try {
+            const responseAL = await fetch('/get_actual_step_length');
+            const responseAH = await fetch('/get_actual_step_height');
+            
+            const dataAL = await responseAL.json();
+            const dataAH = await responseAH.json();
+
+            // Mostrar con 2 decimales
+            document.getElementById('actualstepLengthDisplay').textContent = Number(dataAL.length).toFixed(2);
+            document.getElementById('actualstepHeightDisplay').textContent = Number(dataAH.height).toFixed(2);
+
+        } catch (error) {
+            console.error('Error al obtener actual step target:', error);
+        }
+    }
+
+    setInterval(updateActualSteps, 500);
+    // Actualiza cada 500 ms
+    </script>
+
+    <script>
+    async function updateRealSteps() {
+        try {
+            const responseRL = await fetch('/get_real_step_length');
+            const responseRH = await fetch('/get_real_step_height');
+            
+            const dataRL = await responseRL.json();
+            const dataRH = await responseRH.json();
+          
+            // Mostrar con 2 decimales
+            document.getElementById('realstepLengthDisplay').textContent = Number(dataRL.length).toFixed(2);
+            document.getElementById('realstepHeightDisplay').textContent = Number(dataRH.height).toFixed(2);
+           
+        } catch (error) {
+            console.error('Error al obtener real step target:', error);
+        }
+    }
+
+    setInterval(updateRealSteps, 500);
+    // Actualiza cada 500 ms
+    </script>
+    
+</body>
+</html>

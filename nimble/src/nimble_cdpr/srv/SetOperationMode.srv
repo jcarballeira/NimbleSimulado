@@ -1,0 +1,5 @@
+# Request
+int8 operation_mode  # 'char' equivalent
+---
+# Response
+bool success

@@ -1,0 +1,6 @@
+trajectory_msgs/JointTrajectory joints_trajectory
+nimble_interfaces/Measurements measurements
+---
+nimble_interfaces/CartesianTrajectory cartesian_trajectory
+nimble_interfaces/TherapyRequirements step_target
+trajectory_msgs/JointTrajectory contact_sequence

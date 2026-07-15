@@ -1,0 +1,5 @@
+../Core/Src/motorControl.c:12:6:initControlStructure	1
+../Core/Src/motorControl.c:18:8:applySpeedControl	4
+../Core/Src/motorControl.c:39:6:resetSpeedControl	1
+../Core/Src/motorControl.c:50:8:applyPosControl	3
+../Core/Src/motorControl.c:66:6:resetPosControl	1

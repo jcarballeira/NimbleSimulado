@@ -1,0 +1,4 @@
+char[8] input_string # identified the variable to modify
+float32[8] input_array   # array Containign the new gains
+---
+char[4] output_string # reply when over

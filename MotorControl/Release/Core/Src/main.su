@@ -1,0 +1,10 @@
+../Core/Src/main.c:221:6:subscription_callback_PosRef	0	static
+../Core/Src/main.c:235:6:subscription_callback_SpeedRef	0	static
+../Core/Src/main.c:253:6:subscription_callback_ControlMode	8	static
+../Core/Src/main.c:448:6:StartDefaultTask	360	static
+../Core/Src/main.c:172:6:HAL_TIM_PeriodElapsedCallback	48	static
+../Core/Src/main.c:200:6:HAL_UART_RxCpltCallback	8	static
+../Core/Src/main.c:208:6:HAL_ADC_ConvCpltCallback	0	static
+../Core/Src/main.c:707:6:SystemClock_Config	88	static,ignoring_inline_asm
+../Core/Src/main.c:323:5:main	104	static,ignoring_inline_asm
+../Core/Src/main.c:1119:6:Error_Handler	0	static,ignoring_inline_asm

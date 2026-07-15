@@ -1,0 +1,14 @@
+#MEDIDAS DEL PACIENTE CARGADAS AL INICIAR EL SISTEMA
+#UNIDADES EN CENTÍMETROS
+
+hmi:
+  ros__parameters:
+    height: 173.0
+    femur: 43.5
+    tibia: 44.0
+    distance_to_heel: 8.0
+    distance_to_toe: 16
+    height_ankle: 10.0
+    depth_pelvis: 0.0
+    width_pelvis: 27
+    width_cdpr: 37.25 

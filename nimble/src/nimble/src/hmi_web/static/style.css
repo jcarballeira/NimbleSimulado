@@ -1,0 +1,366 @@
+/* Propiedades generales */
+body {
+    background-color: #F8F9FA;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+canvas {
+    position: fixed;
+    top: 0;
+    left:1000px;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+.main-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Dos columnas de igual tamaño */
+    gap: 5px; /* Espacio entre las columnas */
+    width: 800px; 
+}
+.container {
+    background-color: #F8F9FA;
+    color: #000000;
+    border-width: 5px;
+    border-style:solid;
+    border-radius: 10px;
+    border-color:#005A8D;
+    padding-left: 15px;
+    padding-right: 15px;
+    padding-bottom: 15px;
+    width: 350px; 
+    margin: 20px; 
+    position: relative; 
+}
+
+h1 {
+    background-color: #005A8D;
+    color: #ffffff;
+    border-radius: 5px;
+    font-size: 24px; 
+    font-weight: bold; 
+    text-align: center;
+    padding: 10px 20px;
+    margin-top: 5px;
+}
+h3 {
+    background-color: #005A8D;
+    color: #ffffff;
+    border-radius: 5px;
+    font-size: 16px; 
+    font-weight: bold; 
+    text-align: center;
+    padding: 5px 10px;
+    margin-top: 5px;
+}
+input[type="number"] {
+    padding: 10px;
+    border-radius: 5px;
+    flex: 1;
+    border-style:solid;
+    border-width:1px;
+    border-color: #bec0c2; 
+    background-color:#E9ECEF;
+    color: #000000; 
+    margin-right: 20px;
+    max-width: 110px;
+    align-items: center;
+}
+button{
+    background-color: #005A8D; 
+    color: #fff;
+    transition: background-color 0.3s;
+    cursor: pointer;
+    border: none;
+    align-items: center;
+    border-radius: 5px;
+    height: 55px; 
+    width: 90px;
+    font-size: 14px;
+}
+button:hover {
+    background-color: #1E3A5F; 
+}
+/* Propiedades específicas del bloque de therapy requirements */
+.therapy-requirement-container{
+    grid-column:1;
+    padding-top: 0px;
+    display: flex;
+    flex-direction: column;
+}
+.therapy-requirement-input-container{
+    padding: 0px;
+    padding-top: 0px;
+    padding-bottom: 0px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 0px;
+}
+.therapy-requirement-input-group {
+    font-size: 14px; 
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    padding-top: 10px;
+    padding-bottom: 10px;
+    gap: 5px;
+    align-items: center;
+}
+.therapy-requirement-input{
+    justify-content: flex-start;
+    
+}
+.therapy-requirement-button{
+    display: flex;
+    justify-content: flex-end;
+    padding: 20px;
+    margin-left: 10px;
+    height: 60px;
+}
+/* Propiedades específicas del bloque de actuation mode */
+.actuation-mode-button-container1{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 5px;
+    padding-left: 15px;
+}
+.actuation-mode-button-container2{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-top: 15px;
+    padding-left: 15px;
+    column-gap: 5px;
+}
+.actuation-mode-button-container3{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-top: 15px;
+    padding-left: 15px;
+    column-gap: 5px;
+}
+.active {
+    background-color: #1E3A5F;
+    font-weight: bold; 
+}
+
+/* Propiedades específicas del bloque de asistencia a la marcha */
+.assistance-container{
+    grid-column: 2;
+    font-size: 14px;
+}
+.assistance-input-container {
+    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding-bottom:20px;
+}
+.assistance-checkbox-container {
+    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin-left: 50px;
+    gap: 50px;
+    padding-top: 10px;
+}
+input[type="assist"] {
+    padding: 10px;
+    border-style:solid;
+    border-width:1px;
+    border-color: #bec0c2; 
+    background-color:#E9ECEF;
+    color: #000000;
+    border-radius: 5px;
+    margin-bottom: 5px;
+    width: 60px;    
+}
+input[type="assist2"] {
+    padding: 10px;
+    border-style:solid;
+    border-width:1px;
+    border-color: #bec0c2; 
+    background-color:#E9ECEF;
+    color: #000000;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    margin-top: 20px;
+    width: 105px;
+}
+
+.assistance-button{
+    margin-left:5px;
+}
+.assistance-button2{
+    margin-left:7px;
+}
+
+/* Propiedades del bloque de modos de actuación del exo */
+.exo-mode-button-container1{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* 2 columnas */
+    grid-template-rows: repeat(2, 1fr);    /* 2 filas */
+    gap: 10px;                             /* espacio entre botones */
+    padding-left: 15px;
+    padding-bottom: 20px;
+}
+.exo-mode-button-container{
+    height:150px;
+}
+.exo-limits-container{
+    grid-column: 2;
+    font-size: 14px;
+}
+.exo-limits-input-container {
+    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding-bottom:15px;
+}
+.exo-limits-button-container{
+    align-items: center;
+    margin-left: 120px;
+}
+
+/* .data creo que se puede borrar */
+.data {
+    padding: 10px;
+    border-radius: 5px;
+    background-color: rgb(255, 0, 0); 
+    border: 1px solid #ccc;
+    margin-top: 10px;
+}
+
+/* Propiedades especificas del bloque de ajuste del actuador pelvico */
+h2 {
+    background-color: #005A8D;
+    color: #ffffff;
+    border-radius: 5px;
+    font-size: 24px; 
+    font-weight: bold; 
+    text-align: center;
+    padding: 10px 20px;
+    margin-top: 5px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;           /* aseguramos que esté encima de todo */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.4); /* fondo semi-transparente */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background-color: #F8F9FA;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+    text-align: center;
+    width: 400px;      /* ancho fijo */
+    max-width: 90%;    /* se adapta a pantallas pequeñas */
+}
+
+.close {
+    float: right;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.wheel {
+    text-align: center;
+    padding-bottom: 10px;
+}
+
+.button-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    padding-left: 60px
+}
+
+.wheel-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border:solid;
+    border-width:1px;
+    border-color: #bec0c2; 
+    background-color:#E9ECEF;
+    color: #000000; 
+    font-size: 16px;
+    cursor: pointer;
+    margin: 5px;
+    transition: background-color 0.3s ease;
+}
+
+.wheel-btn.active {
+    background-color: #1E3A5F; /* Color de fondo cuando esta activo */
+    color: white;
+}
+
+input[type="range"] {
+    width: 80%;
+    margin: 10px 0;
+    cursor:pointer;
+}
+
+.control-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+.control-row {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+.control-btn {
+    width: 50px;
+    height: 50px;
+    font-size: 24px;
+    text-align: center;
+    cursor: pointer;
+    border-radius: 5px;
+}
+#plotContainer {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    z-index: 2000;
+    background: white;  /* ← SOLUCIÓN */
+    border-radius: 5px;
+}
+#plotImage {
+    background: white;  /* ← SOLUCIÓN */
+}
+#openPatientBtn {
+    width: 100%;            /* ocupa todo el ancho del contenedor */
+    height: 40px;           /* mantiene la altura actual */
+    background: #005A8D;    /* azul principal consistente con otros botones */
+    color: white;           /* texto blanco */
+    border: none;           /* elimina borde */
+    border-radius: 4px;     /* bordes ligeramente redondeados */
+    font-size: 1em;         /* tamaño de letra estándar */
+    cursor: pointer;        /* cursor tipo mano */
+    box-shadow: none;       /* elimina sombra si la hubiera */
+    display: block;         /* asegura que tome todo el ancho */
+}
+
+/* Mantener efecto hover consistente */
+#openPatientBtn:hover {
+    background: #1E3A5F;    /* azul más oscuro al pasar el mouse */
+}
+input:disabled {
+    background-color: #e0e0e0;
+    cursor: not-allowed;
+}
+

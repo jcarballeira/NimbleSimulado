@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/images">
+        <file>imagenes/Foto_frente.png</file>
+    </qresource>
+</RCC>

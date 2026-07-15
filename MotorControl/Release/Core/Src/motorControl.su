@@ -1,0 +1,5 @@
+../Core/Src/motorControl.c:12:6:initControlStructure	0	static
+../Core/Src/motorControl.c:18:8:applySpeedControl	24	static
+../Core/Src/motorControl.c:39:6:resetSpeedControl	0	static
+../Core/Src/motorControl.c:50:8:applyPosControl	32	static
+../Core/Src/motorControl.c:66:6:resetPosControl	0	static
